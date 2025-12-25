@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>书架寻书小游戏</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1400px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+        }
+        
+        header {
+            text-align: center;
+            width: 100%;
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.85);
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+            background: linear-gradient(to right, #3498db, #2ecc71);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+        
+        .game-area {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 25px;
+            width: 100%;
+        }
+        
+        .bookshelves-container {
+            flex: 2;
+            min-width: 300px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+        
+        .control-panel {
+            flex: 1;
+            min-width: 300px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .shelf-row {
+            display: flex;
+            justify-content: space-around;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .bookshelf {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            min-height: 380px;
+            position: relative;
+            border: 8px solid;
+            min-width: 180px;
+            max-width: 200px;
+        }
+        
+        /* 不同书架的不同颜色 */
+        .bookshelf:nth-child(1) {
+            background: #e8f4f8;
+            border-color: #3498db;
+        }
+        
+        .bookshelf:nth-child(2) {
+            background: #f0f8e8;
+            border-color: #2ecc71;
+        }
+        
+        .bookshelf:nth-child(3) {
+            background: #f9f2e8;
+            border-color: #f39c12;
+        }
+        
+        .bookshelf:nth-child(4) {
+            background: #f8e8f0;
+            border-color: #e74c3c;
+        }
+        
+        .bookshelf:nth-child(5) {
+            background: #f0e8f8;
+            border-color: #9b59b6;
+        }
+        
+        .shelf-layer {
+            width: 100%;
+            height: 55px;
+            margin: 8px 0;
+            border-radius: 5px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.1);
+            border-bottom: 4px solid;
+        }
+        
+        /* 不同书架的不同层颜色 */
+        .bookshelf:nth-child(1) .shelf-layer {
+            background: #d4eaf7;
+            border-bottom-color: #2980b9;
+        }
+        
+        .bookshelf:nth-child(2) .shelf-layer {
+            background: #d7f0d3;
+            border-bottom-color: #27ae60;
+        }
+        
+        .bookshelf:nth-child(3) .shelf-layer {
+            background: #f7e4c7;
+            border-bottom-color: #e67e22;
+        }
+        
+        .bookshelf:nth-child(4) .shelf-layer {
+            background: #f7d1de;
+            border-bottom-color: #c0392b;
+        }
+        
+        .bookshelf:nth-child(5) .shelf-layer {
+            background: #e4d7f7;
+            border-bottom-color: #8e44ad;
+        }
+        
+        .book {
+            position: absolute;
+            width: 45px;
+            height: 65px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            box-shadow: -3px 3px 8px rgba(0, 0, 0, 0.3);
+            z-index: 10;
+            transition: transform 0.3s, opacity 0.5s;
+            opacity: 0;
+        }
+        
+        .book.visible {
+            opacity: 1;
+            animation: popIn 0.5s forwards;
+        }
+        
+        @keyframes popIn {
+            0% { transform: scale(0.5); }
+            70% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .book-label {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            padding: 5px;
+            font-size: 14px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+        
+        .input-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px dashed #3498db;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .input-item {
+            flex: 1;
+            min-width: 100%;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        input[type="text"]:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+            outline: none;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            flex: 1;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .submit-btn {
+            background: linear-gradient(to right, #2ecc71, #27ae60);
+            color: white;
+        }
+        
+        .submit-btn:hover {
+            background: linear-gradient(to right, #27ae60, #219653);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.4);
+        }
+        
+        .new-book-btn {
+            background: linear-gradient(to right, #3498db, #2980b9);
+            color: white;
+        }
+        
+        .new-book-btn:hover {
+            background: linear-gradient(to right, #2980b9, #1c6ea4);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+        
+        .end-game-btn {
+            background: linear-gradient(to right, #e74c3c, #c0392b);
+            color: white;
+        }
+        
+        .end-game-btn:hover {
+            background: linear-gradient(to right, #c0392b, #a93226);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+        }
+        
+        .history-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px dashed #9b59b6;
+            flex-grow: 1;
+            overflow-y: auto;
+            max-height: 350px;
+        }
+        
+        .history-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        
+        .history-title h3 {
+            font-size: 1.3rem;
+        }
+        
+        #historyCount {
+            background: #9b59b6;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .history-list {
+            list-style-type: none;
+        }
+        
+        .history-item {
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .history-item:nth-child(odd) {
+            border-left-color: #2ecc71;
+        }
+        
+        .history-item:nth-child(3n) {
+            border-left-color: #9b59b6;
+        }
+        
+        .history-position {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .history-input {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            background: #f8f9fa;
+            padding: 5px 10px;
+            border-radius: 4px;
+            margin-top: 3px;
+        }
+        
+        .history-time {
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            text-align: right;
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            width: 100%;
+            max-width: 1400px;
+        }
+        
+        .info-card {
+            flex: 1;
+            min-width: 200px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .info-card h3 {
+            color: #7f8c8d;
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+        
+        .info-card p {
+            color: #2c3e50;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        .instructions {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            width: 100%;
+            max-width: 1400px;
+            margin-top: 10px;
+        }
+        
+        .instructions h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .instructions ul {
+            list-style-type: none;
+            padding-left: 10px;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+            padding-left: 25px;
+            position: relative;
+            line-height: 1.5;
+        }
+        
+        .instructions li:before {
+            content: "•";
+            color: #3498db;
+            font-size: 1.5rem;
+            position: absolute;
+            left: 0;
+            top: -5px;
+        }
+        
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            width: 100%;
+            padding: 20px;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .shelf-row {
+                gap: 10px;
+            }
+            
+            .bookshelf {
+                min-width: 160px;
+                max-width: 180px;
+                min-height: 350px;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .shelf-row {
+                justify-content: center;
+            }
+            
+            .bookshelf {
+                min-width: 140px;
+                max-width: 160px;
+                min-height: 320px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .game-area {
+                flex-direction: column;
+            }
+            
+            .shelf-row {
+                flex-direction: column;
+                gap: 25px;
+                align-items: center;
+            }
+            
+            .bookshelf {
+                min-height: 280px;
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .game-info {
+                flex-direction: column;
+            }
+            
+            button {
+                min-width: 100%;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .bookshelves-container, .control-panel {
+                padding: 15px;
+            }
+            
+            .input-group {
+                flex-direction: column;
+            }
+            
+            .input-item {
+                width: 100%;
+            }
+        }
+        
+        .current-position {
+            text-align: center;
+            padding: 10px;
+            background: #e8f4fc;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-weight: 600;
+            color: #2c3e50;
+            border: 2px solid #3498db;
+        }
+        
+        .correct {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        
+        .incorrect {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        
+        .parse-info {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-top: 5px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-book-open"></i> 书架寻书小游戏</h1>
+            <p class="subtitle">观察书本出现的位置，你可以用任何方式描述书本的位置！</p>
+        </header>
+        
+        <div class="game-info">
+            <div class="info-card">
+                <h3><i class="fas fa-clock"></i> 游戏时长</h3>
+                <p id="gameTimer">00:00</p>
+            </div>
+            <div class="info-card">
+                <h3><i class="fas fa-book"></i> 书本出现次数</h3>
+                <p id="bookCount">0</p>
+            </div>
+            <div class="info-card">
+                <h3><i class="fas fa-check-circle"></i> 正确记录</h3>
+                <p id="correctCount">0</p>
+            </div>
+        </div>
+        
+        <div class="game-area">
+            <div class="bookshelves-container">
+                <h2><i class="fas fa-books"></i> 书架区域</h2>
+                <div class="shelf-row">
+                    <div class="bookshelf" id="shelf1">
+                        <!-- 书架1，不同颜色 -->
+                    </div>
+                    <div class="bookshelf" id="shelf2">
+                        <!-- 书架2，不同颜色 -->
+                    </div>
+                    <div class="bookshelf" id="shelf3">
+                        <!-- 书架3，不同颜色 -->
+                    </div>
+                    <div class="bookshelf" id="shelf4">
+                        <!-- 书架4，不同颜色 -->
+                    </div>
+                    <div class="bookshelf" id="shelf5">
+                        <!-- 书架5，不同颜色 -->
+                    </div>
+                </div>
+                <div class="current-position">
+                    书本出现在: <span id="currentBookPosition">等待书本出现...</span>
+                </div>
+            </div>
+            
+            <div class="control-panel">
+                <div class="input-section">
+                    <h3><i class="fas fa-keyboard"></i> 描述书本位置</h3>
+                    <div class="input-group">
+                        <div class="input-item">
+                            <label for="positionInput"><i class="fas fa-map-marker-alt"></i> 输入任何描述</label>
+                            <input type="text" id="positionInput" placeholder="你可以输入任何文字来描述书本位置">
+                        </div>
+                    </div>
+                    <div class="buttons">
+                        <button class="submit-btn" id="submitBtn">
+                            <i class="fas fa-paper-plane"></i> 提交位置
+                        </button>
+                        <button class="new-book-btn" id="newBookBtn">
+                            <i class="fas fa-random"></i> 新书本出现
+                        </button>
+                        <button class="end-game-btn" id="endGameBtn">
+                            <i class="fas fa-flag-checkered"></i> 结束游戏
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="history-section">
+                    <div class="history-title">
+                        <h3><i class="fas fa-history"></i> 记录历史</h3>
+                        <span id="historyCount">0 条记录</span>
+                    </div>
+                    <ul class="history-list" id="historyList">
+                        <!-- 历史记录将通过JavaScript动态生成 -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3><i class="fas fa-info-circle"></i> 游戏说明</h3>
+            <ul>
+                <li>游戏开始后，随机一个书架的某一层会出现一本书</li>
+                <li>你可以用任何方式描述书本的位置：数字、文字、颜色、符号都可以</li>
+                <li>游戏会尝试理解你的描述，并判断是否正确</li>
+                <li>点击"提交位置"按钮记录你的答案</li>
+                <li>点击"新书本出现"按钮让书本随机出现在新的位置</li>
+                <li>游戏结束后，你可以查看所有记录的位置信息</li>
+                <li>每个书架有5层，书本可能出现在任何位置</li>
+            </ul>
+        </div>
+        
+        <footer>
+            <p>书架寻书小游戏 &copy; 2023 | 设计用于信息科技与数学编码学习</p>
+        </footer>
+    </div>
+
+    <script>
+        // 游戏状态变量
+        let gameActive = true;
+        let gameStartTime = new Date();
+        let bookCount = 0;
+        let correctCount = 0;
+        let history = [];
+        let currentShelf = 0;
+        let currentLayer = 0;
+        let timerInterval;
+        
+        // DOM元素
+        const shelf1 = document.getElementById('shelf1');
+        const shelf2 = document.getElementById('shelf2');
+        const shelf3 = document.getElementById('shelf3');
+        const shelf4 = document.getElementById('shelf4');
+        const shelf5 = document.getElementById('shelf5');
+        const positionInput = document.getElementById('positionInput');
+        const submitBtn = document.getElementById('submitBtn');
+        const newBookBtn = document.getElementById('newBookBtn');
+        const endGameBtn = document.getElementById('endGameBtn');
+        const historyList = document.getElementById('historyList');
+        const historyCount = document.getElementById('historyCount');
+        const bookCountElement = document.getElementById('bookCount');
+        const correctCountElement = document.getElementById('correctCount');
+        const gameTimerElement = document.getElementById('gameTimer');
+        const currentBookPositionElement = document.getElementById('currentBookPosition');
+        
+        // 中文数字转阿拉伯数字映射
+        const chineseToNumber = {
+            '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9, '十': 10,
+            '壹': 1, '贰': 2, '叁': 3, '肆': 4, '伍': 5, '陆': 6, '柒': 7, '捌': 8, '玖': 9, '拾': 10,
+            '幺': 1, '两': 2, '俩': 2,
+            '第一': 1, '第二': 2, '第三': 3, '第四': 4, '第五': 5,
+            '第一个': 1, '第二个': 2, '第三个': 3, '第四个': 4, '第五个': 5,
+            '左边第一个': 1, '左边第二个': 2, '左边第三个': 3, '左边第四个': 4, '左边第五个': 5,
+            '右边第一个': 1, '右边第二个': 2, '右边第三个': 3, '右边第四个': 4, '右边第五个': 5,
+            '最左边': 1, '最右边': 5, '中间': 3, '中央': 3,
+            '最上面': 1, '最下面': 5, '最顶层': 1, '最底层': 5, '中间层': 3, '中层': 3,
+            '上一层': 2, '下一层': 4, '上两层': 3, '下两层': 4,
+            '顶端': 1, '底部': 5, '顶部': 1, '底端': 5
+        };
+        
+        // 书架颜色映射
+        const colorToShelf = {
+            '蓝色': 1, '蓝': 1, '浅蓝': 1, '深蓝': 1, '天蓝': 1, '蔚蓝': 1, '宝蓝': 1,
+            '绿色': 2, '绿': 2, '浅绿': 2, '深绿': 2, '草绿': 2, '翠绿': 2, '墨绿': 2,
+            '橙色': 3, '橙': 3, '桔色': 3, '桔': 3, '黄色': 3, '黄': 3, '金黄': 3, '橘色': 3, '橘': 3,
+            '红色': 4, '红': 4, '浅红': 4, '深红': 4, '粉红': 4, '大红': 4, '鲜红': 4,
+            '紫色': 5, '紫': 5, '浅紫': 5, '深紫': 5, '紫罗兰': 5, '淡紫': 5
+        };
+        
+        // 位置关键词
+        const shelfKeywords = ['书架', '柜', '架', '个', '第', '左边', '右边', '左侧', '右侧'];
+        const layerKeywords = ['层', '楼', '排', '行', '格', '上面', '下面', '顶层', '底层', '中间', '上', '下'];
+        
+        // 初始化书架
+        function initializeBookshelves() {
+            const shelves = [shelf1, shelf2, shelf3, shelf4, shelf5];
+            
+            shelves.forEach((shelf, shelfIndex) => {
+                // 清空书架内容
+                shelf.innerHTML = '';
+                
+                // 为每个书架添加5层（不显示层数标识）
+                for (let i = 1; i <= 5; i++) {
+                    const layer = document.createElement('div');
+                    layer.className = 'shelf-layer';
+                    layer.id = `shelf${shelfIndex + 1}-layer${i}`;
+                    
+                    // 不添加层数标签
+                    shelf.appendChild(layer);
+                }
+            });
+            
+            // 开始游戏计时器
+            startGameTimer();
+            
+            // 第一次随机出现书本
+            placeRandomBook();
+        }
+        
+        // 智能解析位置输入
+        function parsePositionInput(input) {
+            if (!input || input.trim() === '') {
+                return { shelf: null, layer: null, parseInfo: '未输入任何内容' };
+            }
+            
+            const originalInput = input;
+            const lowerInput = input.toLowerCase();
+            
+            let shelf = null;
+            let layer = null;
+            let parseInfo = '';
+            
+            // 方法1: 尝试匹配标准格式 "数字-数字" 或 "数字:数字" 或 "数字 数字"
+            const standardMatch = lowerInput.match(/(\d+)[-:\.\s](\d+)/);
+            if (standardMatch) {
+                shelf = parseInt(standardMatch[1]);
+                layer = parseInt(standardMatch[2]);
+                parseInfo = `解析为: 书架${shelf} 层${layer}`;
+                return { shelf, layer, parseInfo };
+            }
+            
+            // 方法2: 尝试匹配连续数字 "23" (可能表示书架2层3)
+            const digitsMatch = lowerInput.match(/(\d)(\d)/);
+            if (digitsMatch && !shelf && !layer) {
+                shelf = parseInt(digitsMatch[1]);
+                layer = parseInt(digitsMatch[2]);
+                parseInfo = `解析为: 书架${shelf} 层${layer} (从连续数字解析)`;
+                return { shelf, layer, parseInfo };
+            }
+            
+            // 方法3: 提取所有数字
+            const allNumbers = lowerInput.match(/\d+/g);
+            if (allNumbers && allNumbers.length >= 2 && !shelf && !layer) {
+                shelf = parseInt(allNumbers[0]);
+                layer = parseInt(allNumbers[1]);
+                parseInfo = `解析为: 书架${shelf} 层${layer} (从多个数字解析)`;
+                return { shelf, layer, parseInfo };
+            }
+            
+            // 方法4: 先尝试解析颜色表示书架
+            for (const [color, shelfNum] of Object.entries(colorToShelf)) {
+                if (lowerInput.includes(color) && shelf === null) {
+                    shelf = shelfNum;
+                    parseInfo += `从颜色"${color}"解析出书架${shelf} `;
+                    break;
+                }
+            }
+            
+            // 方法5: 专门解析层数
+            // 先尝试正则匹配层数，如"第一层"、"第1层"、"三层"等
+            const layerMatch = lowerInput.match(/(?:第)?([一二三四五六七八九十\d]+)(?:层|楼|排)/);
+            if (layerMatch) {
+                let layerNum = layerMatch[1];
+                // 如果是中文数字，转换
+                const chineseNumMap = {
+                    '一':1, '二':2, '三':3, '四':4, '五':5, '六':6, '七':7, '八':8, '九':9, '十':10,
+                    '壹':1, '贰':2, '叁':3, '肆':4, '伍':5, '陆':6, '柒':7, '捌':8, '玖':9, '拾':10
+                };
+                if (chineseNumMap[layerNum] !== undefined) {
+                    layer = chineseNumMap[layerNum];
+                    parseInfo += `从"${layerNum}层"解析出层${layer} `;
+                } else if (!isNaN(parseInt(layerNum))) {
+                    layer = parseInt(layerNum);
+                    parseInfo += `从"${layerNum}层"解析出层${layer} `;
+                }
+            }
+            
+            // 方法6: 解析中文数字表示的位置
+            for (const [key, value] of Object.entries(chineseToNumber)) {
+                if (lowerInput.includes(key) && value <= 5) {
+                    const keyIndex = lowerInput.indexOf(key);
+                    const contextStart = Math.max(0, keyIndex - 3);
+                    const contextEnd = Math.min(lowerInput.length, keyIndex + key.length + 3);
+                    const context = lowerInput.substring(contextStart, contextEnd);
+                    
+                    const hasShelfKeyword = shelfKeywords.some(kw => context.includes(kw));
+                    const hasLayerKeyword = layerKeywords.some(kw => context.includes(kw));
+                    
+                    // 如果没有指定书架且没有书架关键词，或者明确有书架关键词，则认为是书架
+                    if (shelf === null && (hasShelfKeyword || !hasLayerKeyword)) {
+                        shelf = value;
+                        parseInfo += `从"${key}"解析出书架${shelf} `;
+                    } 
+                    // 如果没有指定层数且有层关键词，则认为是层数
+                    else if (layer === null && hasLayerKeyword) {
+                        layer = value;
+                        parseInfo += `从"${key}"解析出层${layer} `;
+                    }
+                }
+            }
+            
+            // 方法7: 如果只有一个数字，尝试根据上下文判断
+            if (allNumbers && allNumbers.length === 1 && (!shelf || !layer)) {
+                const singleNum = parseInt(allNumbers[0]);
+                const numIndex = lowerInput.indexOf(allNumbers[0]);
+                
+                // 检查数字前后的上下文
+                const contextStart = Math.max(0, numIndex - 3);
+                const contextEnd = Math.min(lowerInput.length, numIndex + allNumbers[0].length + 3);
+                const context = lowerInput.substring(contextStart, contextEnd);
+                
+                const hasShelfKeyword = shelfKeywords.some(kw => context.includes(kw));
+                const hasLayerKeyword = layerKeywords.some(kw => context.includes(kw));
+                
+                // 如果已经有书架，则这个数字更可能是层数
+                if (shelf !== null && !layer && (hasLayerKeyword || !hasShelfKeyword)) {
+                    layer = singleNum;
+                    parseInfo += `从数字${singleNum}解析出层${layer} `;
+                } 
+                // 如果还没有书架，根据上下文判断
+                else if (!shelf && hasShelfKeyword) {
+                    shelf = singleNum;
+                    parseInfo += `从上下文解析出书架${shelf} `;
+                } else if (!layer && hasLayerKeyword) {
+                    layer = singleNum;
+                    parseInfo += `从上下文解析出层${layer} `;
+                } else if (!shelf) {
+                    // 如果没有明确指示，假设是书架
+                    shelf = singleNum;
+                    parseInfo += `假设数字${shelf}是书架编号 `;
+                }
+            }
+            
+            // 方法8: 特殊位置描述解析
+            if (lowerInput.includes('最左边') || lowerInput.includes('左侧第一个') || lowerInput.includes('左边第一个')) {
+                shelf = 1;
+                parseInfo += '从"最左边"解析出书架1 ';
+            } else if (lowerInput.includes('最右边') || lowerInput.includes('右侧第五个') || lowerInput.includes('右边第五个')) {
+                shelf = 5;
+                parseInfo += '从"最右边"解析出书架5 ';
+            } else if (lowerInput.includes('中间书架') || lowerInput.includes('中央书架') || lowerInput.includes('正中间书架')) {
+                shelf = 3;
+                parseInfo += '从"中间"解析出书架3 ';
+            }
+            
+            if (lowerInput.includes('最上面') || lowerInput.includes('最顶层') || lowerInput.includes('顶楼') || lowerInput.includes('顶端')) {
+                layer = 1;
+                parseInfo += '从"最上面"解析出层1 ';
+            } else if (lowerInput.includes('最下面') || lowerInput.includes('最底层') || lowerInput.includes('底层') || lowerInput.includes('底部')) {
+                layer = 5;
+                parseInfo += '从"最下面"解析出层5 ';
+            } else if (lowerInput.includes('中间层') || lowerInput.includes('中层')) {
+                layer = 3;
+                parseInfo += '从"中间层"解析出层3 ';
+            }
+            
+            // 如果解析信息为空，说明没解析出什么
+            if (parseInfo === '') {
+                parseInfo = '无法从输入中解析出书架和层数信息';
+            }
+            
+            return { shelf, layer, parseInfo };
+        }
+        
+        // 随机放置书本
+        function placeRandomBook() {
+            // 移除当前书本（如果有）
+            removeCurrentBook();
+            
+            // 随机选择书架和层数
+            currentShelf = Math.floor(Math.random() * 5) + 1; // 1-5
+            currentLayer = Math.floor(Math.random() * 5) + 1; // 1-5
+            
+            // 在对应的位置显示书本
+            const targetLayer = document.getElementById(`shelf${currentShelf}-layer${currentLayer}`);
+            
+            // 创建书本元素
+            const book = document.createElement('div');
+            book.className = 'book visible';
+            book.id = 'currentBook';
+            
+            // 根据书架颜色选择书本颜色
+            const shelfColors = {
+                1: {bg: '#3498db', text: '#FFFFFF'}, // 蓝色
+                2: {bg: '#2ecc71', text: '#FFFFFF'}, // 绿色
+                3: {bg: '#f39c12', text: '#FFFFFF'}, // 橙色
+                4: {bg: '#e74c3c', text: '#FFFFFF'}, // 红色
+                5: {bg: '#9b59b6', text: '#FFFFFF'}  // 紫色
+            };
+            
+            const bookColor = shelfColors[currentShelf] || {bg: '#3498db', text: '#FFFFFF'};
+            
+            book.style.backgroundColor = bookColor.bg;
+            book.style.color = bookColor.text;
+            
+            // 书本内显示文本
+            const bookLabel = document.createElement('div');
+            bookLabel.className = 'book-label';
+            bookLabel.textContent = `书${bookCount + 1}`;
+            book.appendChild(bookLabel);
+            
+            // 将书本添加到书架层
+            targetLayer.appendChild(book);
+            
+            // 更新书本出现次数
+            bookCount++;
+            bookCountElement.textContent = bookCount;
+            
+            // 更新当前位置显示
+            currentBookPositionElement.textContent = `书架 ${currentShelf}, 第 ${currentLayer} 层`;
+            currentBookPositionElement.className = '';
+            
+            // 清空输入框
+            positionInput.value = '';
+            
+            // 自动聚焦到输入框
+            positionInput.focus();
+        }
+        
+        // 移除当前书本
+        function removeCurrentBook() {
+            const currentBook = document.getElementById('currentBook');
+            if (currentBook) {
+                currentBook.classList.remove('visible');
+                currentBook.style.opacity = '0';
+                
+                // 等待过渡动画完成后移除元素
+                setTimeout(() => {
+                    if (currentBook.parentNode) {
+                        currentBook.parentNode.removeChild(currentBook);
+                    }
+                }, 500);
+            }
+        }
+        
+        // 提交位置信息
+        function submitPosition() {
+            if (!gameActive) return;
+            
+            const userInput = positionInput.value.trim();
+            
+            // 如果输入为空
+            if (!userInput) {
+                alert('请输入描述书本位置的文字');
+                positionInput.focus();
+                return;
+            }
+            
+            // 解析用户输入
+            const parsed = parsePositionInput(userInput);
+            const shelfValue = parsed.shelf;
+            const layerValue = parsed.layer;
+            const parseInfo = parsed.parseInfo;
+            
+            // 检查是否解析出了书架和层数
+            let isCorrect = false;
+            let feedback = '';
+            
+            if (shelfValue !== null && layerValue !== null) {
+                // 检查答案是否正确
+                isCorrect = (shelfValue === currentShelf && layerValue === currentLayer);
+                
+                // 更新正确计数
+                if (isCorrect) {
+                    correctCount++;
+                    correctCountElement.textContent = correctCount;
+                }
+                
+                feedback = `${parseInfo}<br>`;
+                
+                if (isCorrect) {
+                    feedback += `<span class="correct">✓ 正确！书本确实在书架 ${currentShelf} 第 ${currentLayer} 层</span>`;
+                } else {
+                    feedback += `<span class="incorrect">✗ 不对！书本实际在书架 ${currentShelf} 第 ${currentLayer} 层，你输入的是书架 ${shelfValue} 第 ${layerValue} 层</span>`;
+                }
+            } else {
+                // 无法解析出有效位置
+                feedback = `${parseInfo}<br><span class="incorrect">✗ 无法从输入中解析出有效的书架和层数信息</span>`;
+            }
+            
+            // 创建历史记录项
+            const now = new Date();
+            const timeString = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
+            
+            const historyItem = {
+                id: history.length + 1,
+                input: userInput,
+                shelf: shelfValue,
+                layer: layerValue,
+                actualShelf: currentShelf,
+                actualLayer: currentLayer,
+                parseInfo: parseInfo,
+                time: timeString,
+                correct: isCorrect
+            };
+            
+            history.push(historyItem);
+            
+            // 更新历史记录显示
+            updateHistoryDisplay();
+            
+            // 显示反馈
+            currentBookPositionElement.innerHTML = feedback;
+            
+            // 1.5秒后生成新书本
+            setTimeout(() => {
+                if (gameActive) {
+                    placeRandomBook();
+                }
+            }, 1500);
+        }
+        
+        // 更新历史记录显示
+        function updateHistoryDisplay() {
+            // 清空历史列表
+            historyList.innerHTML = '';
+            
+            // 添加历史记录项（最新的在前面）
+            const reversedHistory = [...history].reverse();
+            
+            reversedHistory.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'history-item';
+                
+                const positionSpan = document.createElement('div');
+                positionSpan.className = 'history-position';
+                
+                if (item.correct) {
+                    positionSpan.innerHTML = `<span class="correct">✓ 正确！(解析: ${item.shelf}-${item.layer})</span>`;
+                } else if (item.shelf !== null && item.layer !== null) {
+                    positionSpan.innerHTML = `<span class="incorrect">✗ 错误 (解析: ${item.shelf}-${item.layer}, 实际: ${item.actualShelf}-${item.actualLayer})</span>`;
+                } else {
+                    positionSpan.innerHTML = `<span class="incorrect">✗ 无法解析</span>`;
+                }
+                
+                const inputSpan = document.createElement('div');
+                inputSpan.className = 'history-input';
+                inputSpan.textContent = `输入: "${item.input}"`;
+                
+                const parseSpan = document.createElement('div');
+                parseSpan.className = 'history-input';
+                parseSpan.textContent = `解析: ${item.parseInfo}`;
+                
+                const timeSpan = document.createElement('div');
+                timeSpan.className = 'history-time';
+                timeSpan.textContent = item.time;
+                
+                li.appendChild(positionSpan);
+                li.appendChild(inputSpan);
+                li.appendChild(parseSpan);
+                li.appendChild(timeSpan);
+                historyList.appendChild(li);
+            });
+            
+            // 更新历史计数
+            historyCount.textContent = `${history.length} 条记录`;
+        }
+        
+        // 结束游戏
+        function endGame() {
+            gameActive = false;
+            clearInterval(timerInterval);
+            
+            // 移除当前书本
+            removeCurrentBook();
+            
+            // 更新界面状态
+            currentBookPositionElement.textContent = "游戏已结束";
+            currentBookPositionElement.className = '';
+            
+            // 禁用输入和按钮
+            positionInput.disabled = true;
+            submitBtn.disabled = true;
+            newBookBtn.disabled = true;
+            endGameBtn.disabled = true;
+            
+            // 显示游戏结果
+            const gameDuration = Math.floor((new Date() - gameStartTime) / 1000);
+            const minutes = Math.floor(gameDuration / 60);
+            const seconds = gameDuration % 60;
+            
+            alert(`游戏结束！\n\n游戏时长: ${minutes}分${seconds}秒\n书本出现次数: ${bookCount}\n正确记录数: ${correctCount}\n准确率: ${bookCount > 0 ? Math.round((correctCount / bookCount) * 100) : 0}%`);
+            
+            // 导出记录为文本
+            exportHistory();
+        }
+        
+        // 导出历史记录
+        function exportHistory() {
+            let historyText = "书架寻书游戏记录\n";
+            historyText += "===================\n";
+            historyText += `游戏开始时间: ${gameStartTime.toLocaleString()}\n`;
+            historyText += `游戏时长: ${gameTimerElement.textContent}\n`;
+            historyText += `书本出现次数: ${bookCount}\n`;
+            historyText += `正确记录数: ${correctCount}\n`;
+            historyText += `准确率: ${bookCount > 0 ? Math.round((correctCount / bookCount) * 100) : 0}%\n\n`;
+            historyText += "详细记录:\n";
+            
+            history.forEach(item => {
+                const status = item.correct ? "正确" : "错误";
+                const parsedInfo = item.shelf !== null && item.layer !== null ? 
+                    `解析为: ${item.shelf}-${item.layer}` : 
+                    `解析失败: ${item.parseInfo}`;
+                
+                historyText += `记录${item.id}: 输入("${item.input}") ${parsedInfo} 实际(${item.actualShelf}-${item.actualLayer}) ${status} [${item.time}]\n`;
+            });
+            
+            console.log(historyText);
+        }
+        
+        // 开始游戏计时器
+        function startGameTimer() {
+            gameStartTime = new Date();
+            
+            timerInterval = setInterval(() => {
+                const now = new Date();
+                const duration = Math.floor((now - gameStartTime) / 1000);
+                
+                const minutes = Math.floor(duration / 60).toString().padStart(2, '0');
+                const seconds = (duration % 60).toString().padStart(2, '0');
+                
+                gameTimerElement.textContent = `${minutes}:${seconds}`;
+            }, 1000);
+        }
+        
+        // 事件监听器
+        submitBtn.addEventListener('click', submitPosition);
+        
+        newBookBtn.addEventListener('click', () => {
+            if (gameActive) {
+                placeRandomBook();
+            }
+        });
+        
+        endGameBtn.addEventListener('click', endGame);
+        
+        // 允许按Enter键提交
+        positionInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                submitPosition();
+            }
+        });
+        
+        // 初始化游戏
+        initializeBookshelves();
+        
+        // 添加触摸设备支持
+        if ('ontouchstart' in window) {
+            document.body.classList.add('touch-device');
+            
+            // 为输入框添加触摸优化
+            positionInput.addEventListener('focus', function() {
+                setTimeout(() => {
+                    this.scrollIntoView({behavior: 'smooth', block: 'center'});
+                }, 300);
+            });
+        }
+    </script>
+</body>
+</html>
